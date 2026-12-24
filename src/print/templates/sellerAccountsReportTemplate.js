@@ -98,15 +98,15 @@ export function renderSellerAccountsReportDocument({
     badge: 'REPORTE',
   });
 
-  const kpis = `
-    <div class="kpi-strip">
-      <div class="kpi-card">
-        <div class="kpi-card__label">Clientes con saldo</div>
-        <div class="kpi-card__value">${formatNumber(activeClients.length)}</div>
+  const metricsBar = `
+    <div class="metrics-bar">
+      <div class="metrics-bar__item">
+        <span class="metrics-bar__label">Clientes con saldo</span>
+        <span class="metrics-bar__value">${formatNumber(activeClients.length)}</span>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-card__label">Saldo total cartera</div>
-        <div class="kpi-card__value">${formatCurrency(totalDebt)}</div>
+      <div class="metrics-bar__item">
+        <span class="metrics-bar__label">Saldo total cartera</span>
+        <span class="metrics-bar__value">${formatCurrency(totalDebt)}</span>
       </div>
     </div>
   `;
@@ -114,7 +114,7 @@ export function renderSellerAccountsReportDocument({
   return `
     <section class="print-document">
       ${header}
-      ${kpis}
+      ${metricsBar}
       ${sections || `<div class="empty-state">No hay clientes con saldo pendiente para este vendedor.</div>`}
       <div class="doc-note"><strong>(P)</strong> Indica comprobante con saldo pendiente parcial.</div>
     </section>

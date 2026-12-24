@@ -44,11 +44,11 @@ export function renderCommissionResumeDocument({
 
   const metaBox = renderMetaBox(
     [
-      { label: 'Vendedor', value: `${user.name || ''} ${user.lastName || ''}`.trim() || '—', strong: true },
+      { label: 'Vendedor', value: `${user.name || ''} ${user.lastName || ''}`.trim() || '—', span: 2, strong: true },
       { label: 'CUIL', value: seller?.cuil || '—' },
       { label: 'Dirección', value: formatClientAddress(seller), full: true },
     ],
-    { dense: true }
+    { dense: true, columns: 3 }
   );
 
   const tableHtml = includeDetail

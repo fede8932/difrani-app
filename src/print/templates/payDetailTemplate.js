@@ -87,12 +87,13 @@ function renderSinglePayReceipt(client, payData, logoCompany, copyLabel) {
     date: new Date(),
     isFiscal: false,
     copyLabel,
-    subtitle: 'Comprobante interno de cobranza',
+    subtitle: 'Cobranza interna',
+    attached: true,
   });
 
   const clientBox = renderMetaBox(
     [
-      { label: 'Cliente', value: client?.razonSocial || '—', strong: true },
+      { label: 'Cliente', value: client?.razonSocial || '—', span: 2, strong: true },
       { label: 'CUIT', value: client?.cuit || '—' },
       {
         label: 'Comprobante de Vendedor',
@@ -100,27 +101,29 @@ function renderSinglePayReceipt(client, payData, logoCompany, copyLabel) {
         full: true,
       },
     ],
-    { dense: true }
+    { dense: true, attached: true, columns: 3 }
   );
 
   return `
     <article class="print-document--half-sheet">
       ${header}
       ${clientBox}
-      <table class="print-table print-table--dense">
-        <thead>
-          <tr>
-            <th style="width:18%;">Medio</th>
-            <th style="width:36%;">Detalle / Banco / N.°</th>
-            <th class="center" style="width:28%;">Fechas</th>
-            <th class="num" style="width:18%;">Importe</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${paymentRows.join('') || `<tr><td colspan="4" class="empty-state">Sin importes registrados</td></tr>`}
-        </tbody>
-      </table>
-      <div class="signature-footer" style="margin-top:2.5mm; padding-top:2mm; grid-template-columns: 1fr 56mm;">
+      <div class="doc-body">
+        <table class="print-table print-table--dense">
+          <thead>
+            <tr>
+              <th style="width:17%;">Medio</th>
+              <th style="width:37%;">Detalle / Banco / N.°</th>
+              <th class="center" style="width:28%;">Fechas</th>
+              <th class="num" style="width:18%;">Importe</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${paymentRows.join('') || `<tr><td colspan="4" class="empty-state">Sin importes registrados</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+      <div class="signature-footer" style="margin-top:2.5mm; padding-top:2mm; grid-template-columns: 1fr 60mm;">
         <div class="signature-text">
           Responsable: <span class="signature-line" style="min-width:45mm;"></span>
         </div>
@@ -131,7 +134,7 @@ function renderSinglePayReceipt(client, payData, logoCompany, copyLabel) {
 }
 
 /**
- * Familia C — Detalle de Pago (Original + Duplicado en una sola hoja A4).
+ * Familia C — Detalle de Pago (Original + Duplicado aprovechando la hoja A4 completa).
  */
 export function renderPayDetailDocument({
   client = {},
@@ -144,5 +147,5 @@ export function renderPayDetailDocument({
     ? `<hr class="cut-line" />${renderSinglePayReceipt(client, payData, logoCompany, 'DUPLICADO')}`
     : '';
 
-  return `<section class="print-document">${original}${duplicate}</section>`;
+  return `<section class="print-document ${includeDuplicate ? 'print-document--dual' : ''}">${original}${duplicate}</section>`;
 }

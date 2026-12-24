@@ -29,8 +29,8 @@ export function renderPickingOrderDocument({
         <tr>
           <td class="center"><span class="checkbox-cell"></span></td>
           <td class="mono">${escapeHtml(item?.product?.article || '—')}</td>
-          <td class="center bold mono">${escapeHtml(item?.product?.location || '—')}</td>
-          <td class="center bold" style="font-size:9pt;">${formatNumber(qty)}</td>
+          <td class="center"><span class="location-tag">${escapeHtml(item?.product?.location || '—')}</span></td>
+          <td class="center bold" style="font-size:8.6pt;">${formatNumber(qty)}</td>
           <td>${escapeHtml(item?.product?.brand?.name || '—')}</td>
           <td class="desc-cell">${escapeHtml(item?.product?.description || '—')}</td>
         </tr>`;
@@ -40,7 +40,7 @@ export function renderPickingOrderDocument({
   const header = renderCompactHeader({
     logoCompany,
     title: 'NOTA DE PEDIDO (PICKING)',
-    subtitle: 'No válido como factura — Documento interno de depósito',
+    subtitle: 'No válido como factura — Preparación de depósito',
     number: pickingOrder?.id ? padZeros(pickingOrder.id, 6) : '',
     date: pickingOrder?.createdAt,
     badge: 'NP',
@@ -50,9 +50,9 @@ export function renderPickingOrderDocument({
     [
       { label: 'Cliente', value: client?.razonSocial || '—', strong: true },
       { label: 'Orden de Venta', value: order?.numero || '—', strong: true },
-      { label: 'Responsable', value: '____________________________', full: true },
+      { label: 'Responsable', value: '______________________' },
     ],
-    { dense: true }
+    { dense: true, columns: 3 }
   );
 
   return `

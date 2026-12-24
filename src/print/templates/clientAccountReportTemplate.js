@@ -57,12 +57,12 @@ export function renderClientAccountReportDocument({
 
   const metaBox = renderMetaBox(
     [
-      { label: 'Razón Social', value: client?.razonSocial || '—', strong: true },
+      { label: 'Razón Social', value: client?.razonSocial || '—', span: 2, strong: true },
       { label: 'CUIT', value: client?.cuit || '—' },
-      { label: 'Cond. IVA', value: client?.iva ? `IVA ${client.iva}` : '—' },
-      { label: 'Movimientos listados', value: formatNumber(safeMovs.length) },
+      { label: 'Cond. IVA', value: client?.iva ? `IVA ${client.iva}` : '—', span: 2 },
+      { label: 'Movimientos', value: formatNumber(safeMovs.length) },
     ],
-    { dense: true }
+    { dense: true, columns: 3 }
   );
 
   return `

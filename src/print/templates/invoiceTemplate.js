@@ -84,16 +84,20 @@ export function renderInvoiceDocument({
     isFiscal: true,
     ptoVenta: ptoVta,
     copyLabel,
+    attached: true,
   });
 
-  const clientBox = renderMetaBox([
-    { label: 'Razón Social', value: client.razonSocial || '—', full: true, strong: true },
-    { label: 'Dirección', value: formatClientAddress(client), full: true },
-    { label: 'Cond. IVA', value: client.iva ? `IVA ${client.iva}` : '—' },
-    { label: 'CUIT', value: client.cuit || '—' },
-    { label: 'Cond. de Venta', value: 'Contado' },
-    { label: 'N.° Remito', value: voucherNumber },
-  ]);
+  const clientBox = renderMetaBox(
+    [
+      { label: 'Razón Social', value: client.razonSocial || '—', span: 2, strong: true },
+      { label: 'CUIT', value: client.cuit || '—' },
+      { label: 'Dirección', value: formatClientAddress(client), span: 2 },
+      { label: 'Cond. IVA', value: client.iva ? `IVA ${client.iva}` : '—' },
+      { label: 'Cond. de Venta', value: 'Contado' },
+      { label: 'N.° Remito', value: voucherNumber },
+    ],
+    { attached: true, columns: 3 }
+  );
 
   const afipFooter = renderAfipBlock({
     qrDataUrl,
@@ -103,23 +107,25 @@ export function renderInvoiceDocument({
   });
 
   return `
-    <section class="print-document">
+    <section class="print-document print-document--sheet">
       ${header}
       ${clientBox}
-      <table class="print-table">
-        <thead>
-          <tr>
-            <th style="width:16%;">Código</th>
-            <th class="center" style="width:8%;">Cant.</th>
-            <th style="width:48%;">Descripción</th>
-            <th class="num" style="width:14%;">P. Unitario</th>
-            <th class="num" style="width:14%;">Importe</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${rows || `<tr><td colspan="5" class="empty-state">Sin ítems para mostrar</td></tr>`}
-        </tbody>
-      </table>
+      <div class="doc-body">
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th style="width:15%;">Código</th>
+              <th class="center" style="width:7%;">Cant.</th>
+              <th style="width:52%;">Descripción</th>
+              <th class="num" style="width:13%;">P. Unitario</th>
+              <th class="num" style="width:13%;">Importe</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows || `<tr><td colspan="5" class="empty-state">Sin ítems para mostrar</td></tr>`}
+          </tbody>
+        </table>
+      </div>
       <footer class="doc-footer">
         ${afipFooter}
         ${renderTotalsBox(totalRows)}

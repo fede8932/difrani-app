@@ -47,33 +47,39 @@ export function renderDeliveryNoteDocument({
     number: numRemito ? padZeros(numRemito, 8) : '',
     date,
     isFiscal: false,
-    subtitle: referenceLabel || 'Documento de entrega de mercadería',
+    subtitle: referenceLabel || 'Entrega de mercadería',
+    attached: true,
   });
 
-  const clientBox = renderMetaBox([
-    { label: 'Razón Social', value: client.razonSocial || '—', strong: true },
-    { label: 'Teléfono', value: client.telefono || '—' },
-    { label: 'Dirección', value: formatClientAddress(client), full: true },
-    { label: 'Vendedor', value: formatSellerName(client.seller) },
-    { label: 'CUIT', value: client.cuit || '—' },
-  ]);
+  const clientBox = renderMetaBox(
+    [
+      { label: 'Razón Social', value: client.razonSocial || '—', span: 2, strong: true },
+      { label: 'Teléfono', value: client.telefono || '—' },
+      { label: 'Dirección', value: formatClientAddress(client), span: 2 },
+      { label: 'CUIT', value: client.cuit || '—' },
+      { label: 'Vendedor', value: formatSellerName(client.seller), full: true },
+    ],
+    { attached: true, columns: 3 }
+  );
 
   return `
-    <section class="print-document">
+    <section class="print-document print-document--sheet">
       ${header}
       ${clientBox}
-      <table class="print-table">
-        <thead>
-          <tr>
-            <th style="width:18%;">Código</th>
-            <th class="center" style="width:10%;">Cant.</th>
-            <th style="width:72%;">Descripción</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${rows || `<tr><td colspan="3" class="empty-state">Sin ítems para mostrar</td></tr>`}
-        </tbody>
-      </table>
+      <div class="doc-body">
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th style="width:16%;">Código</th>
+              <th class="center" style="width:8%;">Cant.</th>
+              <th style="width:76%;">Descripción</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows || `<tr><td colspan="3" class="empty-state">Sin ítems para mostrar</td></tr>`}
+          </tbody>
+        </table>
+      </div>
       ${renderDeliverySignatureFooter({ totalItems, totalUnits })}
     </section>
   `;

@@ -27,8 +27,8 @@ export function renderControlOrderDocument({
         <tr>
           <td class="center"><span class="checkbox-cell"></span></td>
           <td class="mono">${escapeHtml(item?.product?.article || '—')}</td>
-          <td class="center bold mono">${escapeHtml(item?.product?.location || '—')}</td>
-          <td class="center bold" style="font-size:9pt;">${formatNumber(qty)}</td>
+          <td class="center"><span class="location-tag">${escapeHtml(item?.product?.location || '—')}</span></td>
+          <td class="center bold" style="font-size:8.6pt;">${formatNumber(qty)}</td>
           <td>${escapeHtml(item?.product?.brand?.name || '—')}</td>
           <td class="desc-cell">${escapeHtml(item?.product?.description || '—')}</td>
         </tr>`;
@@ -48,9 +48,9 @@ export function renderControlOrderDocument({
     [
       { label: 'Proveedor', value: supplier?.razonSocial || '—', strong: true },
       { label: 'Orden de Compra', value: order?.numero || '—', strong: true },
-      { label: 'Responsable de control', value: '____________________________', full: true },
+      { label: 'Responsable', value: '______________________' },
     ],
-    { dense: true }
+    { dense: true, columns: 3 }
   );
 
   return `

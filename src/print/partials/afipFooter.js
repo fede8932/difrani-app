@@ -2,7 +2,7 @@ import { COMPANY_PROFILE } from '../config/companyProfile';
 import { escapeHtml, formatDate } from '../utils/formatters';
 
 /**
- * Bloque fiscal AFIP (QR + logo AFIP + CAE + Vto. CAE + leyenda legal corregida).
+ * Bloque fiscal AFIP compacto (QR 23mm + logo AFIP + CAE + Vto. CAE + leyenda legal).
  */
 export function renderAfipBlock({ qrDataUrl = '', logoAfip = '', cae = '', caeVto = '' }) {
   return `
