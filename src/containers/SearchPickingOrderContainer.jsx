@@ -1,7 +1,5 @@
-import ReactDOM from 'react-dom';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-// import PickingOrderList from "../commonds/pickingOrderPDF/PickingOrderList";
 import SearchPickingOrderComponent from '../components/searchPickingOrder/SearchPickingOrderComponent';
 import {
   getPickingOrderRequest,
@@ -10,7 +8,11 @@ import {
 } from '../redux/clientPickingOrder';
 import { selectPickingOrder } from '../request/clientRequest';
 import Swal from 'sweetalert2';
-import { nPedHtml } from '../templates/blaseOped';
+import {
+  getPrintAssets,
+  printDocuments,
+  renderPickingOrderDocument,
+} from '../print';
 
 function SearchPickingOrderContainer(props) {
   const pickings = useSelector((state) => state.pickingOrders);
@@ -18,40 +20,14 @@ function SearchPickingOrderContainer(props) {
   const dispatch = useDispatch();
 
   const abrirNuevaVentana = async (pickingOrderId) => {
-    const pickingOrder = await selectPickingOrder(pickingOrderId);
-    const itemsPorPagina = 19;
-    const totalItems = pickingOrder.purchaseOrder?.purchaseOrderItems.length;
-    const totalPages = Math.ceil(totalItems / itemsPorPagina);
-
-    const nuevaVentana = window.open('', '', 'width=794,height=1123');
-
-    for (let i = 0; i < totalPages; i++) {
-      const inicio = i * itemsPorPagina;
-      const fin = inicio + itemsPorPagina;
-      const itemsPagina = pickingOrder.purchaseOrder?.purchaseOrderItems.slice(
-        inicio,
-        fin
-      );
-      const type = pickingOrder.purchaseOrder?.oferta ? /*'NPO'*/ 'NP' : 'NP';
-      const htmlContent = nPedHtml(
-        pickingOrder,
-        i + 1,
-        totalPages,
-        itemsPagina,
-        type
-      );
-
-      // Escribe el contenido HTML en la ventana
-      nuevaVentana.document.write(htmlContent);
-    }
-
-    nuevaVentana.document.close(); // Cierra el flujo de escritura de la ventana.
-
-    nuevaVentana.addEventListener('afterprint', () => {
-      nuevaVentana.close(); // Cierra la ventana después de imprimir
+    const [pickingOrder, { logoCompany }] = await Promise.all([
+      selectPickingOrder(pickingOrderId),
+      getPrintAssets(),
+    ]);
+    const html = renderPickingOrderDocument({ pickingOrder, logoCompany });
+    await printDocuments(html, {
+      title: `NotaPedido_${pickingOrder?.id || pickingOrderId}`,
     });
-
-    nuevaVentana.print();
     dispatch(printPickingOrderRequest(pickingOrderId));
   };
 

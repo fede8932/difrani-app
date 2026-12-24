@@ -4,7 +4,11 @@ import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { getSellersByTextRequest } from '../redux/searchSeller';
 import { getPendingBySellerReq } from '../request/movNoApplyRequest';
-import { clienteReportBySeller } from '../templates/clienteReportBySeller';
+import {
+  getPrintAssets,
+  printDocuments,
+  renderSellerAccountsReportDocument,
+} from '../print';
 
 function SearchSellerContainer(props) {
   const methods = useForm();
@@ -61,21 +65,22 @@ function SearchSellerContainer(props) {
 
   const clientsResumePrint = async (sellerId) => {
     try {
-      const { cuil, user, clients } = await getPendingBySellerReq(sellerId);
-      // console.log(cuil, user, clients);
+      const [{ cuil, user, clients }, { logoCompany }] = await Promise.all([
+        getPendingBySellerReq(sellerId),
+        getPrintAssets(),
+      ]);
 
-      const render = await clienteReportBySeller(
+      const html = renderSellerAccountsReportDocument({
         cuil,
-        user.name,
-        user.lastName,
-        clients
-      );
+        name: user.name,
+        lastName: user.lastName,
+        clients,
+        logoCompany,
+      });
 
-      const nuevaVentana = window.open('', '', 'width=900,height=1250');
-      const containerFact = nuevaVentana.document.createElement('div');
-      nuevaVentana.document.body.appendChild(containerFact);
-
-      containerFact.innerHTML = render;
+      await printDocuments(html, {
+        title: `CtasCtes_${user.lastName || 'Vendedor'}`,
+      });
     } catch (err) {
       throw err;
     } finally {

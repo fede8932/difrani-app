@@ -7,12 +7,10 @@ import {
   getMovementsByCurrentAcountIdX,
 } from '../redux/searchCurrentAcount';
 import {
-  convertImageToBase64,
   convertirStringANumero,
   filterMovsId,
   obtenerIds,
   redondearADosDecimales,
-  waitForImagesToLoad,
 } from '../utils';
 import Swal from 'sweetalert2';
 import {
@@ -20,8 +18,11 @@ import {
   marcToggleNoApplyRequest,
   resetMovNoApplyRequest,
 } from '../redux/movNoApply';
-import { payDetail } from '../templates/payDetail';
-import logoBlase from '../assets/logo/logoBlase.png';
+import {
+  getPrintAssets,
+  printDocuments,
+  renderPayDetailDocument,
+} from '../print';
 import { addCancelToCurrentAcount } from '../request/currentAcountRequest';
 import { getPaymentDiscountsRequest } from '../redux/paymentDiscount';
 
@@ -397,18 +398,11 @@ function NewMovimientContainer(props) {
   };
 
   const printPayDetail = async (client, payData) => {
-    const nuevaVentana = window.open('', '', 'width=900,height=625');
-    const logoBlaseBase64 = await convertImageToBase64(logoBlase);
-
-    const containerRem = nuevaVentana.document.createElement('div');
-    nuevaVentana.document.body.appendChild(containerRem);
-    containerRem.innerHTML = payDetail(client, payData, logoBlaseBase64);
-    // Espera a que las imágenes se carguen antes de imprimir
-    await waitForImagesToLoad(nuevaVentana);
-    nuevaVentana.addEventListener('afterprint', () => {
-      nuevaVentana.close();
+    const { logoCompany } = await getPrintAssets();
+    const html = renderPayDetailDocument({ client, payData, logoCompany });
+    await printDocuments(html, {
+      title: `DetallePago_${payData?.id || ''}`,
     });
-    nuevaVentana.print();
   };
 
   const cancelFactFn = () => {

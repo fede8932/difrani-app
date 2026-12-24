@@ -2,7 +2,11 @@ import React, { useEffect, useState } from 'react';
 import styles from './sellerAcount.module.css';
 import SellerAcountContainer from '../../containers/SellerAcount';
 import { useDispatch, useSelector } from 'react-redux';
-import { comitionResume } from '../../templates/comitionsResume';
+import {
+  getPrintAssets,
+  printDocuments,
+  renderCommissionResumeDocument,
+} from '../../print';
 import { Button } from 'semantic-ui-react';
 import Swal from 'sweetalert2';
 import { redondearADosDecimales } from '../../utils';
@@ -80,43 +84,18 @@ const SellerAcount = () => {
   const sellerId = Number(useLocation().pathname.split('/')[3]);
 
   const printResume = async (liqId, detail) => {
-    const liquidations = await getResumeLiquidation({ liqId: liqId });
-    // console.log(liquidations);
-    const nuevaVentana = window.open('', '', 'width=900,height=1250');
-
-    if (detail) {
-      const itemsPerPage = 18;
-      const totalPages = Math.ceil(
-        liquidations.registros.length / itemsPerPage
-      );
-      for (let i = 0; i < liquidations.registros.length; i += itemsPerPage) {
-        const pageNumber = Math.floor(i / itemsPerPage) + 1;
-        const pageItems = liquidations.registros.slice(i, i + itemsPerPage);
-        const containerRem = nuevaVentana.document.createElement('div');
-        nuevaVentana.document.body.appendChild(containerRem);
-        containerRem.innerHTML = comitionResume(
-          liquidations,
-          pageItems,
-          pageNumber,
-          totalPages
-        );
-        if (i > 0) {
-          nuevaVentana.document.body.appendChild(
-            nuevaVentana.document.createElement('div')
-          ).style.pageBreakBefore = 'always';
-        }
-      }
-    } else {
-      liquidations.registros = [];
-      console.log(liquidations);
-      const containerRem = nuevaVentana.document.createElement('div');
-      nuevaVentana.document.body.appendChild(containerRem);
-      containerRem.innerHTML = comitionResume(liquidations, [], 1, 1);
-    }
-    nuevaVentana.addEventListener('afterprint', () => {
-      nuevaVentana.close();
+    const [liquidations, { logoCompany }] = await Promise.all([
+      getResumeLiquidation({ liqId: liqId }),
+      getPrintAssets(),
+    ]);
+    const html = renderCommissionResumeDocument({
+      resume: liquidations,
+      includeDetail: Boolean(detail),
+      logoCompany,
     });
-    nuevaVentana.print();
+    await printDocuments(html, {
+      title: `Comisiones_${liqId}`,
+    });
   };
 
   const genLiquidation = () => {

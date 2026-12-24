@@ -13,7 +13,11 @@ import {
   getPendingByRangeReq,
   getPendingReq,
 } from '../../request/movNoApplyRequest';
-import { clientReport } from '../../templates/reporteCuentaCliente';
+import {
+  getPrintAssets,
+  printDocuments,
+  renderClientAccountReportDocument,
+} from '../../print';
 import ClientAcountTable from '../tables/ClientAcountTable/ClientAcountTable';
 import { setFilterMovements } from '../../redux/filtersMovements';
 import { useDispatch, useSelector } from 'react-redux';
@@ -57,34 +61,14 @@ function SearchCurrentAcount(props) {
               filter: radio,
             })
           : await getPendingReq(currentAcount.id); // console.log(pending);
-      const nuevaVentana = window.open('', '', 'width=900,height=1250');
-      const items = pending.movements;
-      // console.log(items)
-      const itemsPerPage = 14; // Número de ítems por página
-      const totalPages = Math.ceil(items?.length / itemsPerPage);
-
-      for (
-        let i = 0;
-        i < (items?.length > 0 ? items?.length : 1);
-        i += itemsPerPage
-      ) {
-        const pageNumber = Math.floor(i / itemsPerPage) + 1;
-        const pageItems =
-          items?.length > 0 ? items?.slice(i, i + itemsPerPage) : [];
-
-        const render = clientReport(pending, pageItems, pageNumber, totalPages);
-
-        const containerFact = nuevaVentana.document.createElement('div');
-        nuevaVentana.document.body.appendChild(containerFact);
-
-        containerFact.innerHTML = render;
-        {
-          if (pageNumber < totalPages)
-            nuevaVentana.document.body.appendChild(
-              nuevaVentana.document.createElement('div')
-            ).style.pageBreakBefore = 'always';
-        }
-      }
+      const [{ logoCompany }] = await Promise.all([getPrintAssets()]);
+      const html = renderClientAccountReportDocument({
+        data: pending,
+        logoCompany,
+      });
+      await printDocuments(html, {
+        title: `ResumenCuenta_${pending?.client?.razonSocial || 'Cliente'}`,
+      });
     } catch (err) {
     } finally {
       setPrintPending(false);

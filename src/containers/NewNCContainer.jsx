@@ -1,28 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-import QRCode from 'qrcode';
 import {
-  getAcountById,
-  getMovementsByCurrentAcountId,
-  getMovementsByCurrentAcountIdX,
-} from '../redux/searchCurrentAcount';
-import logoBlase from '../assets/logo/logoBlase.png';
-import {
-  convertImageToBase64,
   cuitTransformToNumber,
   filterOrdersId,
   redondearADosDecimales,
-  waitForImagesToLoad,
 } from '../utils';
 import Swal from 'sweetalert2';
 import { NewNCSellOrderRequest } from '../redux/searchOrders';
-import {
-  printNCByNumRequest,
-  printNCPresByNumRequest,
-} from '../request/orderRequest';
-import { ncAHtml } from '../templates/ncA';
-import { ncPresupHtml } from '../templates/ncPresupBlase';
+import { printNewCreditNoteBatch } from '../print';
 import NewNotaCredito from '../components/newNotaCredito/NewNotaCredito';
 import { productClientRequest } from '../redux/productsByClient';
 import { getBillItems, marcBillItem, resetBillItems } from '../redux/billItems';
@@ -87,98 +73,15 @@ function NewNCContainer(props) {
   };
 
   const printNC = async (res, totalNCO, totalNCP, items, concept) => {
-    const { numComp, client, products } = res;
-    const logoBlaseBase64 = await convertImageToBase64(logoBlase);
-    const nuevaVentana = window.open('', '', 'width=900,height=1250');
-    // Obtener datos de la factura
-    if (totalNCO > 0) {
-      const ncData = await printNCByNumRequest(numComp, currentAcountId);
-      const codigoQR = await QRCode.toDataURL(ncData.url);
-
-      items = items?.filter((i) => i.marc);
-      const itemsPerPage = 10; // Número de ítems por página
-      const totalPages = Math.ceil(items?.length / itemsPerPage);
-
-      for (
-        let i = 0;
-        i < (items?.length > 0 ? items?.length : 1);
-        i += itemsPerPage
-      ) {
-        const pageNumber = Math.floor(i / itemsPerPage) + 1;
-        const pageItems =
-          items?.length > 0 ? items?.slice(i, i + itemsPerPage) : [];
-
-        const render = ncAHtml(
-          ncData.billData.ResultGet,
-          client,
-          codigoQR,
-          pageItems,
-          pageNumber,
-          totalPages,
-          concept
-        );
-
-        const containerFact = nuevaVentana.document.createElement('div');
-        nuevaVentana.document.body.appendChild(containerFact);
-
-        containerFact.innerHTML = render;
-        nuevaVentana.document.body.appendChild(
-          nuevaVentana.document.createElement('div')
-        ).style.pageBreakBefore = 'always';
-      }
-    }
-    if (totalNCP > 0) {
-      // console.log("llega ok pres");
-      const presData = await printNCPresByNumRequest(numComp);
-      if (selectMotivState != 'n') {
-        items = items.filter((i) => i.marc);
-        const itemsPerPage = 10; // Número de ítems por página
-        const totalPages = Math.ceil(items.length / itemsPerPage);
-
-        for (let i = 0; i < items.length; i += itemsPerPage) {
-          const pageNumber = Math.floor(i / itemsPerPage) + 1;
-          const pageItems = items.slice(i, i + itemsPerPage);
-
-          const render = ncPresupHtml(
-            presData,
-            res.client,
-            pageItems,
-            pageNumber,
-            totalPages,
-            logoBlaseBase64
-          );
-
-          const containerPres = nuevaVentana.document.createElement('div');
-          nuevaVentana.document.body.appendChild(containerPres);
-
-          containerPres.innerHTML = render;
-          nuevaVentana.document.body.appendChild(
-            nuevaVentana.document.createElement('div')
-          ).style.pageBreakBefore = 'always';
-        }
-      } else {
-        const render = ncPresupHtml(
-          presData,
-          res.client,
-          [],
-          1,
-          1,
-          logoBlaseBase64,
-          concept
-        );
-
-        const containerPres = nuevaVentana.document.createElement('div');
-        nuevaVentana.document.body.appendChild(containerPres);
-
-        containerPres.innerHTML = render;
-      }
-    }
-
-    await waitForImagesToLoad(nuevaVentana);
-    nuevaVentana.addEventListener('afterprint', () => {
-      nuevaVentana.close();
+    await printNewCreditNoteBatch({
+      res,
+      currentAcountId,
+      totalNCO,
+      totalNCP,
+      items,
+      concept,
+      motive: selectMotivState,
     });
-    nuevaVentana.print();
   };
 
   const newNotaCredito = (

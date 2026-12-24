@@ -1,12 +1,13 @@
-import ReactDOM from 'react-dom';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import SearchControlOrderComponent from '../components/searchControlOrder/SearchControlOrderComponent';
 import { getControlOrderRequest } from '../redux/supplierControlOrder';
-// import ControlList from "../commonds/controlOrderPDF/ControlList";
 import { selectControlOrder } from '../request/supplierRequest';
-import PdfGen from '../commonds/PDFGen/PdfGen';
-import { blaseNContr } from '../templates/blaseNContr';
+import {
+  getPrintAssets,
+  printDocuments,
+  renderControlOrderDocument,
+} from '../print';
 
 function SearchControlOrderContainer(props) {
   const dispatch = useDispatch();
@@ -32,40 +33,14 @@ function SearchControlOrderContainer(props) {
 
 
   const abrirNuevaVentana = async (controlOrderId) => {
-    const constrolOrder = await selectControlOrder(controlOrderId);
-    const itemsPorPagina = 19;
-    const totalItems = constrolOrder.purchaseOrder?.purchaseOrderItems.length;
-    const totalPages = Math.ceil(totalItems / itemsPorPagina);
-
-    const nuevaVentana = window.open('', '', 'width=794,height=1123');
-
-    for (let i = 0; i < totalPages; i++) {
-      const inicio = i * itemsPorPagina;
-      const fin = inicio + itemsPorPagina;
-      const itemsPagina = constrolOrder.purchaseOrder?.purchaseOrderItems.slice(
-        inicio,
-        fin
-      );
-
-      const htmlContent = blaseNContr(
-        constrolOrder,
-        i + 1,
-        totalPages,
-        itemsPagina
-      );
-
-      // Escribe el contenido HTML en la ventana
-      nuevaVentana.document.write(htmlContent);
-    }
-
-    nuevaVentana.document.close(); // Cierra el flujo de escritura de la ventana.
-
-    nuevaVentana.addEventListener('afterprint', () => {
-      nuevaVentana.close(); // Cierra la ventana después de imprimir
+    const [controlOrder, { logoCompany }] = await Promise.all([
+      selectControlOrder(controlOrderId),
+      getPrintAssets(),
+    ]);
+    const html = renderControlOrderDocument({ controlOrder, logoCompany });
+    await printDocuments(html, {
+      title: `NotaControl_${controlOrder?.id || controlOrderId}`,
     });
-
-    nuevaVentana.print();
-    dispatch(printPickingOrderRequest(pickingOrderId));
   };
 
 

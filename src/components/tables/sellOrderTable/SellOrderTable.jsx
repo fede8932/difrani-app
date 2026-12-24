@@ -20,9 +20,7 @@ import {
 } from '../../../redux/searchOrders';
 import ProtectedComponent from '../../../protected/protectedComponent/ProtectedComponent';
 import ActionModalContainer from '../../../containers/ActionModalContainer';
-import { printBillRequest } from '../../../request/orderRequest';
-import { QRCode } from 'antd';
-import { billHtml } from '../../../templates/bill';
+import { printOrderBillById } from '../../../print';
 
 const CustomComp = ({ data }) => {
   // console.log(data);
@@ -49,32 +47,7 @@ const CustomActionComp = ({
   buyOrderSelect,
 }) => {
   const printBill = async (id) => {
-    // Obtener datos de la factura
-    const billData = await printBillRequest(id);
-    const codigoQR = await QRCode.toDataURL(billData.url);
-    // console.log(codigoQR);
-    const order = props.buyOrderSelect.buyOrderSelected;
-    // console.log(billData);
-    // console.log(order);
-
-    // Abrir una nueva ventana
-    const nuevaVentana = window.open('', '', 'width=900,height=1250');
-
-    // Crear un contenedor en la ventana nueva
-    const container = nuevaVentana.document.createElement('div');
-    nuevaVentana.document.body.appendChild(container);
-
-    // Asignar la plantilla HTML al contenedor
-    container.innerHTML = await billHtml(
-      billData.billData.ResultGet,
-      order,
-      codigoQR
-    );
-    nuevaVentana.addEventListener('afterprint', () => {
-      nuevaVentana.close(); // Cierra la ventana después de imprimir
-    });
-    // Imprimir la ventana
-    nuevaVentana.print();
+    await printOrderBillById(id, buyOrderSelect?.buyOrderSelected);
   };
 
   return (

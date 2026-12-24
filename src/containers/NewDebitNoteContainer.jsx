@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { getMovementsByCurrentAcountIdX } from '../redux/searchCurrentAcount';
-import { convertImageToBase64, waitForImagesToLoad } from '../utils';
 import Swal from 'sweetalert2';
 import { createDebitNoteRequest } from '../request/debitNoteRequest';
-import { debitNoteHtml } from '../templates/debitNote';
-import logoSanJorge from '../assets/logo/logoSanJorge.png';
+import {
+  getPrintAssets,
+  printDocuments,
+  renderDebitNoteDocument,
+} from '../print';
 import NewDebitNote from '../components/newDebitNote/NewDebitNote';
 
 function NewDebitNoteContainer(props) {
@@ -88,18 +90,11 @@ function NewDebitNoteContainer(props) {
 
   const printDebitNote = async (debitNoteData) => {
     const client = acountState.data?.currentAcount?.client;
-    const logoBase64 = await convertImageToBase64(logoSanJorge);
-    const nuevaVentana = window.open('', '', 'width=900,height=1250');
-
-    const container = nuevaVentana.document.createElement('div');
-    nuevaVentana.document.body.appendChild(container);
-    container.innerHTML = debitNoteHtml(debitNoteData, client, logoBase64);
-
-    await waitForImagesToLoad(nuevaVentana);
-    nuevaVentana.addEventListener('afterprint', () => {
-      nuevaVentana.close();
+    const { logoCompany } = await getPrintAssets();
+    const html = renderDebitNoteDocument({ debitNoteData, client, logoCompany });
+    await printDocuments(html, {
+      title: `NotaDebito_${debitNoteData?.numComprobante || ''}`,
     });
-    nuevaVentana.print();
   };
 
   return (

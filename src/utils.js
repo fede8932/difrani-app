@@ -447,29 +447,39 @@ export async function convertImageToBase64(imageUrl) {
     reader.readAsDataURL(blob);
   });
 }
-export const waitForImagesToLoad = (nuevaVentana) => {
+export const waitForImagesToLoad = (nuevaVentana, timeoutMs = 4000) => {
   return new Promise((resolve) => {
-    const images = nuevaVentana.document.images;
-    let loadedImagesCount = 0;
-
-    if (images.length === 0) {
+    const images = nuevaVentana?.document?.images;
+    if (!images || images.length === 0) {
       resolve();
       return;
     }
 
+    let settled = false;
+    let loadedImagesCount = 0;
+
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+
+    const timer = setTimeout(done, timeoutMs);
+
+    const markOne = () => {
+      loadedImagesCount++;
+      if (loadedImagesCount >= images.length) {
+        clearTimeout(timer);
+        done();
+      }
+    };
+
     for (let i = 0; i < images.length; i++) {
       if (images[i].complete) {
-        loadedImagesCount++;
-        if (loadedImagesCount === images.length) {
-          resolve();
-        }
+        markOne();
       } else {
-        images[i].addEventListener("load", () => {
-          loadedImagesCount++;
-          if (loadedImagesCount === images.length) {
-            resolve();
-          }
-        });
+        images[i].addEventListener("load", markOne, { once: true });
+        images[i].addEventListener("error", markOne, { once: true });
       }
     }
   });
